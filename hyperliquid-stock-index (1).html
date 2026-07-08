@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Hyperliquid Stock Index — every tokenized equity on trade[XYZ]</title>
+<meta property="og:title" content="The Hyperliquid Stock Index" />
+<meta property="og:description" content="Every tokenized company stock you can trade 24/7 on Hyperliquid — sector, country, valuation, and size, in one index." />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+<style>
+  :root{
+    --bg:#070F0C;
+    --bg-2:#0A1512;
+    --surface:#0D1A16;
+    --surface-2:#102019;
+    --line:rgba(122,232,190,0.13);
+    --line-strong:rgba(122,232,190,0.28);
+    --mint:#4FE3AE;
+    --mint-bright:#7CFBD0;
+    --mint-dim:rgba(79,227,174,0.14);
+    --gold:#E9C46A;
+    --rose:#F2779A;
+    --text:#E4F3EC;
+    --muted:#7C9A8E;
+    --muted-2:#57706A;
+    --shadow:0 18px 50px -20px rgba(0,0,0,0.8);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(79,227,174,0.08), transparent 60%),
+      radial-gradient(900px 500px at -5% 10%, rgba(79,227,174,0.05), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  a{color:var(--mint);text-decoration:none}
+  a:hover{color:var(--mint-bright)}
+
+  /* ---------- ticker tape ---------- */
+  .tape{border-bottom:1px solid var(--line);background:rgba(7,15,12,0.7);overflow:hidden;white-space:nowrap;position:sticky;top:0;z-index:40;backdrop-filter:blur(8px)}
+  .tape-track{display:inline-block;padding:8px 0;animation:scroll 60s linear infinite;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+  .tape:hover .tape-track{animation-play-state:paused}
+  .tape-item{padding:0 18px;color:var(--muted)}
+  .tape-item b{color:var(--text);font-weight:500}
+  .tape-item .cap{color:var(--mint)}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ---------- hero ---------- */
+  header.hero{padding:66px 0 30px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:var(--mint);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+  h1.title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(38px,6vw,74px);line-height:0.98;letter-spacing:-0.02em;max-width:16ch}
+  h1.title em{font-style:normal;color:var(--mint)}
+  .sub{margin-top:22px;max-width:60ch;color:var(--muted);font-size:clamp(15px,2vw,18px)}
+  .sub b{color:var(--text);font-weight:600}
+
+  .statbar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:38px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .stat{background:var(--surface);padding:20px 18px}
+  .stat .num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(24px,3.4vw,34px);color:var(--text);letter-spacing:-0.01em;line-height:1}
+  .stat .num small{font-size:0.5em;color:var(--mint);font-weight:600;margin-left:2px}
+  .stat .lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-top:9px}
+  @media(max-width:720px){.statbar{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- section scaffold ---------- */
+  section{padding:44px 0}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .sec-head h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:-0.01em}
+  .sec-head .idx{font-family:'JetBrains Mono',monospace;color:var(--muted-2);font-size:12px}
+
+  /* ---------- distribution bars ---------- */
+  .dist-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media(max-width:720px){.dist-grid{grid-template-columns:1fr}}
+  .dist h3{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:11px;cursor:pointer}
+  .bar-row .name{width:118px;font-size:13px;color:var(--text);flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row .track{flex:1;height:9px;background:var(--surface-2);border-radius:6px;overflow:hidden}
+  .bar-row .fill{height:100%;background:linear-gradient(90deg,var(--mint),var(--mint-bright));border-radius:6px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .bar-row .val{width:34px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+  .bar-row:hover .name{color:var(--mint)}
+
+  /* ---------- controls ---------- */
+  .controls{position:sticky;top:41px;z-index:30;background:rgba(7,15,12,0.86);backdrop-filter:blur(10px);padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:26px}
+  .controls-inner{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;background:var(--surface);border:1px solid var(--line);color:var(--text);padding:11px 14px 11px 38px;border-radius:10px;font-family:'Inter';font-size:14px;outline:none;transition:border .2s}
+  .search input:focus{border-color:var(--line-strong)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5}
+  select{background:var(--surface);border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:12.5px;outline:none;cursor:pointer}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:0.03em;padding:6px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);cursor:pointer;transition:all .18s;background:transparent}
+  .chip:hover{border-color:var(--line-strong);color:var(--text)}
+  .chip.on{background:var(--mint-dim);border-color:var(--mint);color:var(--mint-bright)}
+  .count-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted-2);margin-top:12px}
+
+  /* ---------- grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:17px 17px 15px;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-3px);border-color:var(--line-strong);background:var(--surface-2)}
+  .card::after{content:"";position:absolute;inset:0;background:radial-gradient(300px 120px at 100% 0,rgba(79,227,174,0.07),transparent 70%);opacity:0;transition:opacity .2s;pointer-events:none}
+  .card:hover::after{opacity:1}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .tk{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;letter-spacing:-0.01em}
+  .flagpill{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:3px 8px;white-space:nowrap}
+  .cname{color:var(--muted);font-size:12.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .meta{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px}
+  .sector-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.04em;text-transform:uppercase;color:var(--mint);opacity:.9}
+  .kv{text-align:right}
+  .kv .k{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted-2)}
+  .kv .v{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text);margin-top:2px}
+  .kv .v.na{color:var(--muted-2)}
+
+  /* ---------- modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(3,7,6,0.78);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+  .overlay.open{display:flex}
+  .modal{background:var(--bg-2);border:1px solid var(--line-strong);border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow);position:relative}
+  .modal-inner{padding:30px 30px 26px}
+  .modal .close{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
+  .modal .close:hover{color:var(--text);border-color:var(--line-strong)}
+  .m-tk{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:34px;letter-spacing:-0.02em}
+  .m-name{color:var(--muted);font-size:15px;margin-top:2px}
+  .m-tags{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 20px}
+  .m-tag{font-family:'JetBrains Mono',monospace;font-size:11px;padding:5px 11px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+  .m-tag.accent{color:var(--mint);border-color:var(--mint-dim);background:var(--mint-dim)}
+  .m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:22px}
+  .m-stat{background:var(--surface);padding:14px 12px}
+  .m-stat .k{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted-2)}
+  .m-stat .v{font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--text);margin-top:5px}
+  .m-stat .v.na{color:var(--muted-2)}
+  .m-summary{font-size:14.5px;line-height:1.62;color:#CFE3DA}
+  .m-summary .lead{color:var(--mint-bright);font-weight:600}
+  .m-foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted-2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+  /* ---------- other markets ---------- */
+  .other-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .other-cat h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--mint);margin:0 0 12px}
+  .other-cat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .other-list{display:flex;flex-wrap:wrap;gap:7px}
+  .other-list span{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+  .four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:720px){.four{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- methodology ---------- */
+  .method{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .method p{color:var(--muted);font-size:13.5px;margin-bottom:13px;max-width:78ch}
+  .method p b{color:var(--text)}
+  .method .warn{color:var(--gold)}
+
+  /* ---------- share ---------- */
+  .share-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.03em;padding:12px 20px;border-radius:11px;border:1px solid var(--mint);background:var(--mint-dim);color:var(--mint-bright);cursor:pointer;transition:all .18s}
+  .btn:hover{background:var(--mint);color:#04140E}
+  .btn.ghost{border-color:var(--line);background:transparent;color:var(--muted)}
+  .btn.ghost:hover{color:var(--text);border-color:var(--line-strong)}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--muted-2);font-size:12.5px}
+  footer .src{font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.9}
+
+  /* hidden share card render node */
+  .render-stage{position:fixed;left:-99999px;top:0}
+  .sharecard{width:1080px;height:1350px;background:
+      radial-gradient(700px 420px at 82% 6%,rgba(79,227,174,0.16),transparent 60%),
+      radial-gradient(600px 380px at 0% 100%,rgba(79,227,174,0.10),transparent 55%),
+      #070F0C;color:#E4F3EC;padding:96px 88px;position:relative;font-family:'Inter',sans-serif;display:flex;flex-direction:column}
+  .sharecard .sc-eyebrow{font-family:'JetBrains Mono',monospace;font-size:26px;letter-spacing:0.28em;text-transform:uppercase;color:#4FE3AE}
+  .sharecard .sc-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:104px;line-height:0.96;letter-spacing:-0.02em;margin-top:40px}
+  .sharecard .sc-title em{font-style:normal;color:#4FE3AE}
+  .sharecard .sc-stats{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:rgba(122,232,190,0.16);border:1px solid rgba(122,232,190,0.16);border-radius:22px;overflow:hidden}
+  .sharecard .sc-stat{background:#0D1A16;padding:40px 42px}
+  .sharecard .sc-stat .n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:76px;line-height:1;color:#7CFBD0}
+  .sharecard .sc-stat .l{font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:0.06em;text-transform:uppercase;color:#7C9A8E;margin-top:16px}
+  .sharecard .sc-foot{margin-top:44px;display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:24px;color:#7C9A8E}
+  .sharecard .sc-foot b{color:#E4F3EC}
+</style>
+</head>
+<body>
+
+<div class="tape"><div class="tape-track" id="tape"></div></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span> The Hyperliquid Stock Index · trade[XYZ] · HIP-3</div>
+    <h1 class="title">Every stock you can trade <em>24/7</em> on Hyperliquid, in one index.</h1>
+    <p class="sub">Hyperliquid's HIP-3 upgrade turned a crypto exchange into a round-the-clock venue for tokenized equities. <b>trade[XYZ]</b> — the deployer built by Hyperliquid's tokenization arm, Hyperunit — runs effectively the entire book. These aren't shares: each one is a perpetual futures market that tracks a real stock's price via oracle. Here's the full company roster, sorted, filtered, and explained.</p>
+
+    <div class="statbar" id="statbar"></div>
+  </div>
+</header>
+
+<section id="distribution">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How the index breaks down</h2>
+      <span class="idx">by sector · by home country</span>
+    </div>
+    <div class="dist-grid">
+      <div class="dist"><h3>Sector</h3><div id="sectorBars"></div></div>
+      <div class="dist"><h3>Company home country</h3><div id="countryBars"></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="controls-inner">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C9A8E" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="text" placeholder="Search ticker, company, or sector…" />
+      </div>
+      <select id="sort">
+        <option value="oi">Sort: Max OI (largest)</option>
+        <option value="pe-lo">Sort: P/E (lowest first)</option>
+        <option value="pe-hi">Sort: P/E (highest first)</option>
+        <option value="az">Sort: A–Z ticker</option>
+        <option value="sector">Sort: Sector</option>
+      </select>
+    </div>
+    <div class="chips" id="sectorChips"></div>
+    <div class="count-note" id="countNote"></div>
+  </div>
+</div>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="other" style="background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Not a company, still tradable</h2>
+      <span class="idx">the rest of trade[XYZ]'s HIP-3 book</span>
+    </div>
+    <p class="sub" style="margin-top:-6px;margin-bottom:24px;max-width:70ch">The index above covers individual company stocks. trade[XYZ] also lists these ETFs, indices, commodities and FX pairs — no single "company," so no country / sector / P/E, but part of the same 24/7 book.</p>
+    <div class="four">
+      <div class="other-cat"><h4>Equity indices</h4><div class="other-list"><span>SP500</span><span>XYZ100</span><span>JP225</span><span>KR200</span></div></div>
+      <div class="other-cat"><h4>ETFs</h4><div class="other-list"><span>SMH</span><span>DRAM</span><span>XLE</span><span>URNM</span><span>EWY</span><span>EWJ</span><span>EWT</span><span>EWZ</span></div></div>
+      <div class="other-cat"><h4>Commodities</h4><div class="other-list"><span>GOLD</span><span>SILVER</span><span>PLATINUM</span><span>PALLADIUM</span><span>COPPER</span><span>WTIOIL</span><span>BRENTOIL</span><span>NATGAS</span></div></div>
+      <div class="other-cat"><h4>FX</h4><div class="other-list"><span>EUR</span><span>JPY</span><span>GBP</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="share">
+  <div class="wrap">
+    <div class="sec-head"><h2>Share the index</h2><span class="idx">1080 × 1350</span></div>
+    <p class="sub" style="margin-top:-6px;margin-bottom:22px;max-width:64ch">Grab a clean card of the top-line numbers for X or Instagram.</p>
+    <div class="share-cta">
+      <button class="btn" id="dlCard">↓ Download index card</button>
+      <a class="btn ghost" href="https://app.trade.xyz" target="_blank" rel="noopener">Open trade[XYZ] ↗</a>
+      <a class="btn ghost" href="https://oakresearch.io/en/hyperliquid/hip-3/1" target="_blank" rel="noopener">Live HIP-3 data ↗</a>
+    </div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="wrap">
+    <div class="sec-head"><h2>Methodology &amp; honest caveats</h2><span class="idx">read this</span></div>
+    <div class="method">
+      <p><b>The roster is real and complete.</b> Every company here is pulled from trade[XYZ]'s own published Specification Index — the authoritative list of live HIP-3 equity markets. Ticker, underlying, max leverage and Max-OI caps come straight from that document.</p>
+      <p><b>"Max OI" is the size / liquidity metric — and it's exact.</b> Live per-second trading volume for 62 markets can't be honestly frozen in a static page, so instead of guessing, this index uses each market's <b>Open-Interest cap</b> — the hard ceiling trade[XYZ] sets on how much exposure a market can hold. It's a real, documented proxy for how much size a market is built to absorb. Bigger cap ≈ deeper market. For live volume and open interest, use the live links above.</p>
+      <p class="warn"><b>P/E ratios are indicative, not live.</b> They reflect public trailing-twelve-month levels around mid-2026 and move daily — treat them as a rough valuation band, not a quote. Verify on any market data site before acting.</p>
+      <p><b>Where a number honestly doesn't exist, it says N/A.</b> Private / pre-IPO names (SpaceX, Quantinuum, MiniMax, Zhipu, and others), Bitcoin-treasury and preferred structures (MSTR, STRC, PURRDAT), and loss-making companies don't have a meaningful P/E — so none is invented.</p>
+      <p><b>These are perps, not shares.</b> Each market is a synthetic perpetual future tracking an oracle price. You get leveraged price exposure, not ownership, dividends or voting rights — and they carry deployer, oracle, liquidation and regulatory risk. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>The Hyperliquid Stock Index · built as a reference explorer, not affiliated with Hyperliquid or trade[XYZ].</div>
+    <div class="src" style="margin-top:14px">
+      SOURCES · trade[XYZ] Specification Index (docs.trade.xyz) · OAK Research HIP-3 live tracker · CoinGecko, The Block, Grayscale Research on HIP-3 · public market data for indicative P/E.<br>
+      Roster snapshot: mid-2026. Markets are added and removed over time — check the live links for the current book.
+    </div>
+  </div>
+</footer>
+
+<div class="render-stage"><div class="sharecard" id="sharecard">
+  <div class="sc-eyebrow">The Hyperliquid Stock Index</div>
+  <div class="sc-title">Every stock, <em>trading 24/7,</em> on-chain.</div>
+  <div class="sc-stats">
+    <div class="sc-stat"><div class="n" id="sc1">62</div><div class="l">Company stocks</div></div>
+    <div class="sc-stat"><div class="n" id="sc2">10</div><div class="l">Home countries</div></div>
+    <div class="sc-stat"><div class="n">$1.1B</div><div class="l">HIP-3 daily volume</div></div>
+    <div class="sc-stat"><div class="n">~100%</div><div class="l">Run by trade[XYZ]</div></div>
+  </div>
+  <div class="sc-foot"><span>Perps that track real equities · via <b>HIP-3</b></span><span>trade.xyz</span></div>
+</div></div>
+
+<div class="overlay" id="overlay"><div class="modal"><button class="close" id="mClose">×</button><div class="modal-inner" id="modalBody"></div></div></div>
+
+<script>
+/* ---------------- DATA: 62 tokenized company stocks on trade[XYZ] / Hyperliquid ----------------
+   country=home/HQ · sector=grouping · pe=indicative TTM (~mid-2026) or null · oi=Max-OI cap in $m (real, from docs)
+   type=share structure · lev=max leverage (real) · summary≈70-100 words                                          */
+const DATA=[
+{tk:"NVDA",name:"NVIDIA Corporation",country:"USA",flag:"🇺🇸",sector:"Semiconductors",pe:50,oi:500,type:"Common",lev:20,
+ sum:"The defining chipmaker of the AI era. NVIDIA's GPUs and CUDA software stack power the vast majority of large-scale AI training and inference, and its data-center segment dwarfs its legacy gaming business. Explosive earnings growth has made it one of the most valuable companies on earth. Its $500m OI cap — the largest of any single stock here — reflects how heavily traders lean on it. Bulls cite an entrenched software moat and insatiable compute demand; bears watch for custom-silicon competition, export controls, and any sign the AI capex cycle is cooling."},
+{tk:"TSLA",name:"Tesla, Inc.",country:"USA",flag:"🇺🇸",sector:"EV & Auto",pe:290,oi:100,type:"Common",lev:20,
+ sum:"An electric-vehicle maker the market prices as an AI and robotics company. Tesla leads Western EV production and energy storage, but its extreme valuation rests on future bets: full self-driving, the robotaxi network, and the Optimus humanoid robot. Earnings are modest relative to price, which is why its P/E sits in the hundreds. One of the most volatile large-caps in existence and a perennial favorite of leveraged traders — moves are amplified by Elon Musk's public profile, delivery numbers, and every incremental autonomy claim."},
+{tk:"GOOGL",name:"Alphabet Inc. (Class A)",country:"USA",flag:"🇺🇸",sector:"Big Tech & Internet",pe:27,oi:150,type:"Common",lev:20,
+ sum:"Google's parent and one of the cheapest mega-caps by P/E. Search and YouTube advertising fund everything, while Google Cloud has turned profitable and Gemini anchors its AI push. Waymo leads autonomous driving and DeepMind drives frontier research. The bear case is that AI chat could erode search dominance; the bull case is that Alphabet owns the models, the chips (TPUs), the cloud and the distribution. Ongoing antitrust cases are the main regulatory overhang."},
+{tk:"AAPL",name:"Apple Inc.",country:"USA",flag:"🇺🇸",sector:"Consumer Electronics",pe:35,oi:100,type:"Common",lev:20,
+ sum:"The world's most valuable consumer-hardware franchise. The iPhone remains the anchor, but Apple's growth story is now its high-margin Services business — the App Store, iCloud, payments and subscriptions layered on roughly two billion active devices. It has been slower on generative AI than peers, partnering out some capabilities. Enormous cash flows and relentless buybacks support the stock. Risks: iPhone upgrade fatigue, China exposure, regulatory pressure on App Store fees, and the perception it is playing catch-up in AI."},
+{tk:"MSFT",name:"Microsoft Corporation",country:"USA",flag:"🇺🇸",sector:"Software & Cloud",pe:34,oi:150,type:"Common",lev:20,
+ sum:"A software giant reshaped into an AI-and-cloud powerhouse. Azure is the growth engine, Microsoft 365 and Windows are the cash base, and a deep partnership with OpenAI put Copilot across the entire product line. Enterprise lock-in is formidable and margins are elite. The debate centers on how quickly AI features convert into durable revenue versus the heavy capital spending on data centers required to serve them. Among the steadiest mega-caps, which is why it carries a high OI cap here."},
+{tk:"META",name:"Meta Platforms, Inc.",country:"USA",flag:"🇺🇸",sector:"Social & Advertising",pe:28,oi:100,type:"Common",lev:20,
+ sum:"Owner of Facebook, Instagram, WhatsApp and Threads — a digital-advertising machine reaching billions daily. AI-driven ad targeting and recommendation have reignited growth after a rough 2022. Meta open-sources its Llama models and spends aggressively on both AI infrastructure and its still-lossmaking Reality Labs metaverse division. The stock rewards ad strength and punishes any hint that the metaverse or AI capex is running ahead of returns. Regulatory and youth-safety scrutiny are constant."},
+{tk:"AMZN",name:"Amazon.com, Inc.",country:"USA",flag:"🇺🇸",sector:"E-commerce & Cloud",pe:34,oi:100,type:"Common",lev:20,
+ sum:"Two businesses in one: a global e-commerce and logistics empire, and AWS — the cloud unit that generates most of the profit. AWS growth, AI services and its Anthropic partnership are the swing factors for the stock, while retail margins improve with advertising and automation. Amazon reinvests almost everything, so reported earnings understate cash generation. Watch cloud growth rates, capex discipline, and antitrust attention on its marketplace and logistics dominance."},
+{tk:"AMD",name:"Advanced Micro Devices, Inc.",country:"USA",flag:"🇺🇸",sector:"Semiconductors",pe:105,oi:100,type:"Common",lev:10,
+ sum:"NVIDIA's chief challenger in AI accelerators and a share-gainer in server and PC CPUs. Its MI-series data-center GPUs are the credible number-two option for AI compute, and EPYC processors keep taking data-center share from Intel. The high P/E prices in rapid AI-driven growth, so any stumble in accelerator ramp or guidance hits hard. The bull thesis is a genuine two-horse race in AI silicon; the bear case is NVIDIA's software moat and AMD's execution risk."},
+{tk:"AVGO",name:"Broadcom Inc.",country:"USA",flag:"🇺🇸",sector:"Semiconductors & Software",pe:85,oi:25,type:"Common",lev:10,
+ sum:"A semiconductor and infrastructure-software conglomerate that quietly became an AI heavyweight. Broadcom designs custom AI chips (ASICs) for hyperscalers and dominates high-speed networking silicon — the plumbing of AI data centers. Its VMware acquisition added a large, sticky enterprise-software base. Acquisitive, cash-generative and dividend-paying, it trades on custom-silicon demand from a handful of giant customers, which is also its concentration risk."},
+{tk:"MU",name:"Micron Technology, Inc.",country:"USA",flag:"🇺🇸",sector:"Semiconductors (Memory)",pe:20,oi:500,type:"Common",lev:10,
+ sum:"One of the few makers of DRAM and NAND memory, and a direct beneficiary of the AI boom through high-bandwidth memory (HBM) used alongside AI GPUs. Memory is deeply cyclical, so Micron's earnings and P/E swing with supply-demand — cheap at the top of the cycle, expensive at the bottom. Its large $500m OI cap reflects heavy trader interest as an AI-adjacent, high-beta play. Watch HBM capacity, pricing, and the broader memory cycle."},
+{tk:"INTC",name:"Intel Corporation",country:"USA",flag:"🇺🇸",sector:"Semiconductors",pe:null,peNote:"thin / negative earnings",oi:150,type:"Common",lev:10,
+ sum:"The former CPU king in the middle of a costly turnaround. Intel is pouring capital into its foundry ambitions to manufacture chips for others and reclaim process leadership from TSMC, while defending its data-center and PC franchises against AMD and Arm. Heavy spending and restructuring have compressed or erased profits, so a clean P/E is hard to pin down. A high-stakes bet: succeed at foundry and it re-rates; stumble and the cash burn bites. Politically important as a U.S. manufacturing champion."},
+{tk:"TSM",name:"Taiwan Semiconductor (TSMC)",country:"Taiwan",flag:"🇹🇼",sector:"Semiconductor Foundry",pe:28,oi:50,type:"ADS",lev:10,
+ sum:"The world's most important company you rarely hear about. TSMC manufactures the advanced chips designed by NVIDIA, Apple, AMD and virtually everyone else — a near-monopoly on leading-edge fabrication. Its technology lead and pricing power are immense, and AI demand keeps its most advanced nodes sold out. The dominant risk is geopolitical: its concentration in Taiwan sits at the center of U.S.–China tension. Traded here as a U.S.-listed ADS."},
+{tk:"SKHYNIX",name:"SK hynix Inc.",country:"South Korea",flag:"🇰🇷",sector:"Semiconductors (Memory)",pe:10,oi:500,type:"Korea listing",lev:10,
+ sum:"South Korea's memory champion and, crucially, the leading supplier of high-bandwidth memory (HBM) for AI accelerators — a position that made it one of the biggest single winners of the AI compute build-out. Like all memory makers it is cyclical, but HBM leadership has lifted margins and re-rated the story. Its large OI cap signals strong trader appetite. Priced in Korean won and converted to USD via oracle; low headline P/E is typical of the memory sector."},
+{tk:"SAMSUNG",name:"Samsung Electronics Co.",country:"South Korea",flag:"🇰🇷",sector:"Semiconductors & Electronics",pe:12,oi:100,type:"Korea listing",lev:10,
+ sum:"A sprawling conglomerate spanning memory chips, smartphones (Galaxy), displays and consumer electronics, plus a contract chip-foundry unit chasing TSMC. Samsung is a memory heavyweight racing to catch SK hynix in HBM while defending its handset and display leadership. The diversified base makes it steadier than pure-play memory names but also slower-moving. Trades at a low P/E typical of Korean industrials; priced in won, oracle-converted to USD."},
+{tk:"MRVL",name:"Marvell Technology, Inc.",country:"USA",flag:"🇺🇸",sector:"Semiconductors",pe:40,oi:200,type:"Common",lev:10,
+ sum:"A data-infrastructure chipmaker riding AI networking and custom-silicon demand. Marvell builds the interconnects, optical DSPs and custom compute chips that move data inside AI data centers, and is a key partner for hyperscalers designing their own accelerators. Growth is tied to the same AI-capex wave as NVIDIA and Broadcom, giving it a healthy OI cap. Execution on custom-silicon wins and networking share drives the stock."},
+{tk:"QCOM",name:"Qualcomm Incorporated",country:"USA",flag:"🇺🇸",sector:"Semiconductors",pe:18,oi:25,type:"Common",lev:10,
+ sum:"The mobile-connectivity leader: Snapdragon processors and modem chips power much of the smartphone world, and its licensing business collects royalties across the industry. Qualcomm is diversifying into automotive, PCs and edge-AI to reduce handset dependence. A relatively low P/E reflects mature smartphone growth and concentration risk around key customers. On-device AI and its auto pipeline are the growth stories to watch."},
+{tk:"ARM",name:"Arm Holdings plc",country:"United Kingdom",flag:"🇬🇧",sector:"Semiconductor IP",pe:90,oi:50,type:"ADS",lev:10,
+ sum:"The architecture underneath nearly every smartphone and, increasingly, data-center and AI chips. Arm doesn't make chips — it licenses processor designs and collects royalties, a high-margin, asset-light model that commands a premium valuation. Its energy-efficient designs are spreading from mobile into servers, PCs and automotive as power efficiency becomes decisive for AI. British-headquartered, majority-owned by SoftBank, traded here as a U.S.-listed ADS."},
+{tk:"ASML",name:"ASML Holding N.V.",country:"Netherlands",flag:"🇳🇱",sector:"Semiconductor Equipment",pe:35,oi:25,type:"ADR",lev:10,
+ sum:"A genuine monopoly at the heart of the chip world. ASML is the only company that makes extreme-ultraviolet (EUV) lithography machines — the room-sized tools required to print the most advanced chips. Every leading-edge fab (TSMC, Samsung, Intel) depends on it. That makes ASML both indispensable and a geopolitical lever, since export controls limit which countries can buy its machines. Dutch-listed; traded here via a U.S. ADR."},
+{tk:"AMAT",name:"Applied Materials, Inc.",country:"USA",flag:"🇺🇸",sector:"Semiconductor Equipment",pe:22,oi:25,type:"Common",lev:10,
+ sum:"The largest supplier of semiconductor and display manufacturing equipment. Applied Materials sells the deposition, etching, implantation and inspection systems used to fabricate every chip, so it profits broadly from rising global chip capacity rather than any single design win. Growth tracks fab build-out and technology transitions; exposure to China export rules is a swing factor. A steadier, lower-P/E way to play the semiconductor cycle."},
+{tk:"WDC",name:"Western Digital Corporation",country:"USA",flag:"🇺🇸",sector:"Data Storage",pe:15,oi:50,type:"Common",lev:10,
+ sum:"A storage maker focused on hard-disk drives for the mass-capacity data-center market. As AI generates vast quantities of data that must be stored cheaply, demand for high-capacity drives has firmed. Storage is cyclical and lower-margin than compute, hence a modest P/E. Western Digital separated its flash-memory business (now Sandisk), leaving it a cleaner HDD play. Watch data-center capacity demand and drive pricing."},
+{tk:"SNDK",name:"Sandisk Corporation",country:"USA",flag:"🇺🇸",sector:"Data Storage (Flash)",pe:15,oi:250,type:"Common",lev:10,
+ sum:"The flash-memory and SSD business spun out of Western Digital, now trading as a standalone company. Sandisk makes NAND flash and solid-state storage for consumer devices, enterprise and data centers — a market lifted by AI's appetite for fast storage but subject to the same brutal memory cycles as DRAM. A large OI cap here suggests active trader interest in the newly independent name. Cyclical earnings keep the headline P/E low."},
+{tk:"KIOXIA",name:"Kioxia Holdings Corporation",country:"Japan",flag:"🇯🇵",sector:"Semiconductors (NAND)",pe:15,oi:25,type:"Japan listing",lev:10,
+ sum:"Japan's flagship NAND-flash maker, formerly Toshiba Memory, and one of the handful of companies that control global flash supply. Kioxia's fortunes rise and fall with the memory cycle, and AI-driven storage demand has been a tailwind. Recently public on the Tokyo Stock Exchange; priced in yen and oracle-converted to USD. A cyclical, supply-driven story much like SK hynix and Micron on the NAND side."},
+{tk:"LITE",name:"Lumentum Holdings Inc.",country:"USA",flag:"🇺🇸",sector:"Optics & Photonics",pe:null,peNote:"recovering / high multiple",oi:50,type:"Common",lev:10,
+ sum:"A photonics company making the lasers and optical components that move data at light speed inside AI data centers and telecom networks. The AI networking boom has revived demand for its high-speed optical transceivers and chips. Earnings have been recovering from a cyclical trough, so its trailing P/E is either very high or not meaningful. A more niche, higher-beta way to play AI interconnect demand alongside Marvell and Broadcom."},
+{tk:"CBRS",name:"Cerebras Systems Inc.",country:"USA",flag:"🇺🇸",sector:"AI Chips",pe:null,peNote:"newly public / loss-making",oi:100,type:"Common",lev:10,
+ sum:"A challenger AI-chip company known for the wafer-scale engine — a single chip the size of a dinner plate built to train and run large models faster than clusters of conventional GPUs. Cerebras sells both systems and cloud AI compute, positioning itself as a NVIDIA alternative for certain workloads. Recently public and still scaling, so it has no meaningful P/E. A high-conviction, high-risk bet on differentiated AI hardware; sizeable OI cap for a young name."},
+{tk:"QNT",name:"Quantinuum Inc.",country:"USA",flag:"🇺🇸",sector:"Quantum Computing",pe:null,peNote:"private / pre-IPO",oi:20,type:"Pre-IPO",lev:10,
+ sum:"A leading quantum-computing company built from Honeywell Quantum Solutions and Cambridge Quantum, developing trapped-ion quantum computers and quantum software. It's one of the most advanced players in a field that could eventually break current cryptography and transform chemistry and optimization — but commercial quantum advantage is still years out. Private and pre-IPO, so no public earnings or P/E. This market offers rare synthetic exposure to a name most investors can't otherwise access."},
+{tk:"ORCL",name:"Oracle Corporation",country:"USA",flag:"🇺🇸",sector:"Software & Cloud",pe:40,oi:100,type:"Common",lev:10,
+ sum:"A database and enterprise-software veteran enjoying an unexpected second act as an AI-cloud provider. Oracle Cloud Infrastructure has won large contracts to host AI training workloads, and its backlog of signed cloud commitments has surged, re-rating a once-sleepy stock. The bull case is a genuine fourth hyperscaler emerging; the bear case is the enormous capex and debt required to build it, plus customer concentration. Watch cloud backlog conversion and margins."},
+{tk:"NOW",name:"ServiceNow, Inc.",country:"USA",flag:"🇺🇸",sector:"Enterprise Software",pe:110,oi:25,type:"Common",lev:10,
+ sum:"A workflow-automation platform that has become core plumbing for large enterprises' IT, HR and operations. ServiceNow is layering AI agents across its platform, a natural fit for automating repetitive corporate work. High retention, strong margins and reliable growth earn it a premium P/E. The debate is whether AI agents expand its market or eventually commoditize the workflows it sells. A steady large-cap software compounder."},
+{tk:"IBM",name:"International Business Machines",country:"USA",flag:"🇺🇸",sector:"Enterprise Tech",pe:30,oi:25,type:"Common",lev:10,
+ sum:"The century-old tech institution reinvented around hybrid cloud (via Red Hat), consulting and enterprise AI (watsonx), with a side bet on quantum computing. IBM trades as a slower-growth, dividend-paying value name rather than a hyper-growth story. Its appeal is stability, cash flow and deep enterprise relationships; the risk is that growth stays modest while flashier rivals capture the AI narrative. A defensive way to hold big-tech exposure."},
+{tk:"PLTR",name:"Palantir Technologies, Inc.",country:"USA",flag:"🇺🇸",sector:"Data & AI Software",pe:250,oi:50,type:"Common",lev:10,
+ sum:"A data-analytics and AI-software company serving governments and, increasingly, commercial enterprises. Its platforms integrate messy data for decision-making, and its AI Platform (AIP) has driven a wave of commercial growth. Palantir inspires unusually strong retail devotion and carries one of the highest P/E ratios in the market — priced for years of rapid growth. Any deceleration or valuation reset can be violent. A high-beta, high-narrative AI stock."},
+{tk:"ZM",name:"Zoom Communications, Inc.",country:"USA",flag:"🇺🇸",sector:"Communications Software",pe:20,oi:25,type:"Common",lev:10,
+ sum:"The video-meetings company that defined the pandemic era, now a profitable, cash-rich business hunting for growth beyond its core. Zoom is expanding into a broader collaboration suite — chat, phone, contact center and AI assistants — as meeting growth matured. A modest P/E reflects that transition. Notably, Zoom was an early strategic investor in Anthropic. The question is whether AI features and new products re-accelerate a stalled growth story."},
+{tk:"DELL",name:"Dell Technologies Inc.",country:"USA",flag:"🇺🇸",sector:"Hardware & Infrastructure",pe:20,oi:25,type:"Common",lev:10,
+ sum:"A PC and enterprise-infrastructure maker that turned into a surprise AI beneficiary. Dell's server business is booming as enterprises and cloud providers buy AI-optimized systems packed with GPUs, though those servers carry thinner margins than its traditional gear. The stock blends a steady PC/services base with an AI-server growth kicker. A reasonable P/E for a lower-margin hardware model; watch AI-server backlog and margin mix."},
+{tk:"NFLX",name:"Netflix, Inc.",country:"USA",flag:"🇺🇸",sector:"Streaming Media",pe:45,oi:25,type:"Common",lev:10,
+ sum:"The streaming leader that won the format it invented. After a growth scare, Netflix reignited results with a paid-sharing crackdown and a fast-growing ad tier, and it now generates substantial free cash flow. It's expanding into live events, gaming and advertising. The premium P/E prices continued subscriber and ad growth; risks include content costs, competition and saturation in mature markets. The clearest pure-play on streaming."},
+{tk:"COIN",name:"Coinbase Global, Inc.",country:"USA",flag:"🇺🇸",sector:"Crypto Exchange",pe:40,oi:50,type:"Common",lev:10,
+ sum:"The largest publicly traded U.S. crypto exchange and a proxy for crypto adoption itself. Coinbase earns trading fees, custody and a growing stream of stablecoin and subscription revenue, and it operates the Base layer-2 network. Earnings are highly sensitive to crypto market cycles, so its P/E is volatile and cycle-dependent. Regulatory clarity in the U.S. is a major swing factor — friendlier rules expand its runway; crackdowns compress it."},
+{tk:"HOOD",name:"Robinhood Markets, Inc.",country:"USA",flag:"🇺🇸",sector:"Fintech Brokerage",pe:50,oi:50,type:"Common",lev:10,
+ sum:"The app that mainstreamed commission-free trading for a younger generation, now a broadening fintech spanning stocks, options, crypto, retirement and cash management. Robinhood's revenue is tied to trading activity, crypto volumes and interest income, making it a high-beta play on retail engagement. It has pushed aggressively into crypto and tokenization itself. Profitable and growing, but its fortunes rise and fall with market enthusiasm and rates."},
+{tk:"CRCL",name:"Circle Internet Group, Inc.",country:"USA",flag:"🇺🇸",sector:"Stablecoin & Fintech",pe:null,peNote:"post-IPO / very high multiple",oi:100,type:"Common",lev:10,
+ sum:"The issuer of USDC, the second-largest dollar stablecoin, and one of the most important on-ramps between traditional dollars and crypto. Circle earns interest on the reserves backing USDC, so its revenue rises with both stablecoin supply and interest rates. A high-profile recent IPO, it trades on stablecoin adoption and regulatory tailwinds as the U.S. formalizes stablecoin rules. Earnings are rate-sensitive, and its valuation has been richly priced."},
+{tk:"MSTR",name:"Strategy Inc. (MicroStrategy)",country:"USA",flag:"🇺🇸",sector:"Bitcoin Treasury",pe:null,peNote:"BTC-driven / not meaningful",oi:75,type:"Common",lev:10,
+ sum:"Officially a software company, but in practice the largest corporate Bitcoin holder on the planet — a leveraged Bitcoin proxy dressed as an equity. Strategy raises debt and equity to buy and hold BTC, so its stock trades as an amplified bet on Bitcoin's price, often at a premium to the coins it owns. Accounting for its Bitcoin makes a conventional P/E meaningless. Extremely volatile; effectively a way to trade Bitcoin with equity-market plumbing."},
+{tk:"STRC",name:"Strategy 'Stretch' Preferred",country:"USA",flag:"🇺🇸",sector:"Bitcoin Treasury (Preferred)",pe:null,peNote:"preferred share — no P/E",oi:50,type:"Preferred",lev:10,
+ sum:"A variable-rate perpetual preferred share issued by Strategy (formerly MicroStrategy) as part of its Bitcoin-treasury financing. Unlike the common stock, 'Stretch' pays cumulative cash dividends at a rate adjusted to keep its price near its $100 stated value — behaving more like a yield instrument than a growth stock. Being preferred equity, it has no P/E. This is a niche market for traders who want exposure to Strategy's capital structure rather than a direct Bitcoin bet."},
+{tk:"PURRDAT",name:"Hyperliquid Strategies Inc.",country:"USA",flag:"🇺🇸",sector:"Crypto Treasury",pe:null,peNote:"treasury vehicle — no P/E",oi:25,type:"Treasury",lev:10,
+ sum:"A digital-asset treasury company designed to give public-market investors exposure to HYPE, the native token of the Hyperliquid ecosystem — essentially a MicroStrategy-style vehicle, but for HYPE instead of Bitcoin. Its value tracks the tokens it holds, so a conventional P/E doesn't apply. A meta twist: it's a tokenized stock, trading on Hyperliquid, whose whole purpose is exposure to Hyperliquid's own token. High-beta and reflexive to HYPE's price."},
+{tk:"COST",name:"Costco Wholesale Corporation",country:"USA",flag:"🇺🇸",sector:"Retail",pe:55,oi:25,type:"Common",lev:20,
+ sum:"The membership warehouse retailer with cult-like customer loyalty and remarkably consistent growth. Costco makes much of its profit from membership fees, letting it sell goods at razor-thin margins that keep members renewing at very high rates. That reliability earns it a premium P/E rare for a retailer. It's a defensive compounder — steady traffic, pricing discipline and dependable dividends. The debate is simply whether the valuation is too rich for its growth rate."},
+{tk:"GME",name:"GameStop Corp.",country:"USA",flag:"🇺🇸",sector:"Retail",pe:null,peNote:"meme / minimal earnings",oi:25,type:"Common",lev:10,
+ sum:"The video-game retailer turned meme-stock icon of 2021. GameStop's physical retail business is in secular decline, but it holds a large cash and (increasingly) crypto treasury, and its stock trades far more on retail-community sentiment than fundamentals. Earnings are minimal, so any P/E is distorted. Expect sharp, sentiment-driven moves detached from the underlying business — a favorite of leveraged, momentum-driven traders."},
+{tk:"EBAY",name:"eBay Inc.",country:"USA",flag:"🇺🇸",sector:"E-commerce",pe:16,oi:25,type:"Common",lev:10,
+ sum:"The original online marketplace, now a mature, cash-generative business focused on used, refurbished and collectible goods rather than competing head-on with Amazon. eBay drives modest growth through 'focus categories,' advertising and payments, and returns cash via buybacks and dividends. A low P/E reflects slow growth and a value profile. Steady rather than exciting — a way to hold e-commerce exposure without a premium multiple."},
+{tk:"BABA",name:"Alibaba Group Holding Ltd.",country:"China",flag:"🇨🇳",sector:"E-commerce & Cloud",pe:18,oi:25,type:"ADS",lev:10,
+ sum:"China's e-commerce and cloud giant — Taobao, Tmall and Alibaba Cloud — and one of the country's leading AI developers via its Qwen models. Long weighed down by Chinese regulatory crackdowns and a weak consumer, the stock has swung on stimulus hopes and an AI-cloud re-rating. It offers cheap exposure to Chinese tech, but carries policy risk, U.S.-listing/delisting concerns and geopolitical overhang. Traded here as a U.S.-listed ADS."},
+{tk:"LLY",name:"Eli Lilly and Company",country:"USA",flag:"🇺🇸",sector:"Pharmaceuticals",pe:60,oi:25,type:"Common",lev:10,
+ sum:"The pharmaceutical company at the center of the obesity-drug boom. Lilly's GLP-1 therapies (tirzepatide) for diabetes and weight loss have become blockbusters, driving explosive revenue growth and one of the highest valuations in big pharma. It also has strong oncology, immunology and Alzheimer's pipelines. The premium P/E prices continued GLP-1 dominance; risks are manufacturing capacity, competition (notably Novo Nordisk), and pricing pressure. A rare high-growth story among healthcare mega-caps."},
+{tk:"HIMS",name:"Hims & Hers Health, Inc.",country:"USA",flag:"🇺🇸",sector:"Healthcare & Telehealth",pe:60,oi:25,type:"Common",lev:10,
+ sum:"A direct-to-consumer digital-health platform offering telehealth consultations, prescriptions and wellness products for things like weight management, hair loss, sexual health and mental health. Hims rode the compounded-GLP-1 weight-loss wave and built a fast-growing subscription business with strong brand marketing. It's profitable and growing quickly, which supports a premium P/E. Risks include regulatory scrutiny of compounded drugs, competition, and reliance on marketing spend. A high-growth consumer-health name and a favorite of momentum traders."},
+{tk:"SPCX",name:"Space Exploration Technologies (SpaceX)",country:"USA",flag:"🇺🇸",sector:"Space & Aerospace",pe:null,peNote:"private / pre-IPO",oi:750,type:"Pre-IPO",lev:20,
+ sum:"Elon Musk's private space company and one of the most valuable startups in history — the market its largest OI cap here reflects intense demand for exposure. SpaceX dominates commercial launch via reusable rockets, operates Starlink's global satellite-internet network, and wholly owns the AI company xAI. Because it's private, there's no public P/E or share price; this synthetic market is one of the only ways to trade SpaceX at all. Valuation-driven and headline-sensitive."},
+{tk:"RKLB",name:"Rocket Lab Corporation",country:"USA",flag:"🇺🇸",sector:"Space & Aerospace",pe:null,peNote:"loss-making / growth",oi:50,type:"Common",lev:10,
+ sum:"A publicly traded space company positioned as the credible number-two to SpaceX. Rocket Lab flies its small Electron rocket, is developing the larger reusable Neutron to compete for bigger payloads, and builds satellites and spacecraft components — an end-to-end space business. Still investing heavily and not yet consistently profitable, so no meaningful P/E. A high-growth, high-risk pure-play on the commercial space economy; very sensitive to launch cadence and Neutron progress."},
+{tk:"RIVN",name:"Rivian Automotive, Inc.",country:"USA",flag:"🇺🇸",sector:"EV & Auto",pe:null,peNote:"loss-making",oi:25,type:"Common",lev:10,
+ sum:"An American electric-vehicle maker focused on adventure trucks and SUVs, plus commercial delivery vans. Rivian has strong product reviews and a notable partnership and platform deal with Volkswagen, but it burns cash and isn't profitable, so it has no P/E. The stock hinges on ramping production, cutting costs and reaching its cheaper next-generation R2 model. A speculative EV growth play with real technology but real cash-runway risk."},
+{tk:"HYUNDAI",name:"Hyundai Motor Company",country:"South Korea",flag:"🇰🇷",sector:"Automotive",pe:5,oi:25,type:"Korea listing",lev:10,
+ sum:"One of the world's largest automakers, and a serious EV and hybrid competitor whose designs have won broad praise. Hyundai also owns a controlling stake in robotics firm Boston Dynamics, giving it an under-appreciated robotics angle. It trades at a strikingly low single-digit P/E, typical of the deep value placed on Korean industrials ('the Korea discount'). Priced in won, oracle-converted to USD. A cheap, cash-generative auto play with an embedded robotics option."},
+{tk:"BE",name:"Bloom Energy Corporation",country:"USA",flag:"🇺🇸",sector:"Clean Energy",pe:null,peNote:"around breakeven / volatile",oi:25,type:"Common",lev:10,
+ sum:"A maker of solid-oxide fuel cells that generate on-site electricity for factories, hospitals and — increasingly — power-hungry AI data centers looking for fast, reliable capacity outside the strained grid. That data-center angle has driven renewed investor interest. Bloom hovers around breakeven, so its P/E is volatile or not meaningful. A leveraged bet on distributed power and the energy bottleneck behind the AI build-out; high-beta and news-driven."},
+{tk:"USAR",name:"USA Rare Earth, Inc.",country:"USA",flag:"🇺🇸",sector:"Materials & Mining",pe:null,peNote:"pre-revenue / development",oi:25,type:"Common",lev:10,
+ sum:"A company building a domestic U.S. supply chain for rare-earth elements and magnets — critical inputs for EVs, defense systems, robotics and electronics that China currently dominates. It's a policy-driven strategic story: Western governments want to onshore these materials. Still early-stage and largely pre-revenue, so no P/E. Extremely sensitive to rare-earth prices, government support and trade tensions with China. A speculative bet on supply-chain reshoring."},
+{tk:"BX",name:"Blackstone Inc.",country:"USA",flag:"🇺🇸",sector:"Asset Management",pe:40,oi:25,type:"Common",lev:10,
+ sum:"The world's largest alternative-asset manager, overseeing enormous pools of private equity, real estate, credit and infrastructure capital. Blackstone earns management fees plus performance fees, so its earnings scale with assets and deal activity but can be lumpy. It's a bellwether for private markets and, increasingly, for financing the AI data-center build-out. Rate-sensitive: cheaper capital fuels dealmaking and real-estate values. A blue-chip way to hold private-markets exposure."},
+{tk:"DKNG",name:"DraftKings Inc.",country:"USA",flag:"🇺🇸",sector:"Online Betting",pe:null,peNote:"near breakeven / high multiple",oi:25,type:"Common",lev:10,
+ sum:"A leading U.S. online sports-betting and iGaming operator riding the state-by-state legalization of sports wagering. DraftKings has been spending heavily on marketing to win market share, so profitability is only recently emerging and its P/E is high or not meaningful. Growth tracks new state launches, hold rates and user monetization. A high-beta consumer-tech play; sensitive to regulation, competition (FanDuel) and sports calendars."},
+{tk:"BB",name:"BlackBerry Limited",country:"Canada",flag:"🇨🇦",sector:"Cybersecurity Software",pe:null,peNote:"thin earnings",oi:75,type:"Common",lev:10,
+ sum:"No longer a phone maker — today's BlackBerry is a software company centered on cybersecurity and its QNX embedded operating system, which runs in a huge share of the world's cars. The auto-software and IoT angle is the growth story; the cybersecurity unit is a turnaround. Earnings are thin, so the P/E is high or not meaningful. Canada-headquartered. A speculative software turnaround with a genuinely valuable embedded-systems franchise."},
+{tk:"NOK",name:"Nokia Corporation",country:"Finland",flag:"🇫🇮",sector:"Telecom Equipment",pe:18,oi:25,type:"Common",lev:10,
+ sum:"A Finnish telecom-infrastructure company — one of the few Western vendors of 5G network equipment alongside Ericsson, as operators seek alternatives to China's Huawei. Nokia sells to carriers and, increasingly, enterprises and data centers building private networks. It's a mature, dividend-paying value name with modest growth and a low P/E. Geopolitics (the shift away from Chinese vendors) is a structural tailwind; carrier capex cycles drive the swings."},
+{tk:"CRWV",name:"CoreWeave, Inc.",country:"USA",flag:"🇺🇸",sector:"AI Cloud & GPU",pe:null,peNote:"loss-making / heavy capex",oi:50,type:"Common",lev:10,
+ sum:"A specialized 'neocloud' that rents out GPU compute optimized for AI training and inference — effectively a picks-and-shovels landlord for the AI boom. CoreWeave grew explosively on huge contracts with AI labs and hyperscalers, but funds its GPU build-out with heavy debt and posts losses, so it has no P/E. The bull case is soaring AI-compute demand; the bear case is customer concentration, debt load and the risk of a GPU-capacity glut. Very high-beta."},
+{tk:"NBIS",name:"Nebius Group N.V.",country:"Netherlands",flag:"🇳🇱",sector:"AI Cloud",pe:null,peNote:"loss-making / growth",oi:100,type:"Common",lev:10,
+ sum:"An AI-cloud infrastructure company (the international business that emerged from the former Yandex, now Amsterdam-based) providing GPU clusters and full-stack tools for training and running AI models. Like CoreWeave, it's a fast-growing neocloud spending heavily to build capacity, so it's not yet profitable and has no meaningful P/E. A sizeable OI cap signals strong trader interest in AI-infrastructure exposure. Growth-and-capex driven; benefits directly from AI compute demand in Europe and beyond."},
+{tk:"SHAZ",name:"SharonAI Holdings Inc.",country:"USA / Australia",flag:"🇺🇸",sector:"AI Cloud & GPU",pe:null,peNote:"early-stage / new listing",oi:25,type:"Common",lev:10,
+ sum:"An early-stage 'neocloud' providing GPU and high-performance computing infrastructure for AI workloads, building data-center capacity across Australia and the United States. It plays the same picks-and-shovels theme as CoreWeave and Nebius but is smaller and newer, making it more speculative. No meaningful P/E given its early stage. Exposure to the AI-compute build-out at the riskier, higher-upside end of the spectrum — highly sensitive to funding, contracts and execution."},
+{tk:"BIRD",name:"NewBird AI (formerly Allbirds)",country:"USA",flag:"🇺🇸",sector:"AI Cloud & Consumer",pe:null,peNote:"pivot / not meaningful",oi:25,type:"Common",lev:10,
+ sum:"An unusual story: the company once known for sustainable wool footwear (Allbirds) is pivoting toward becoming a GPU-as-a-service and AI-cloud provider. This kind of dramatic reinvention toward AI infrastructure makes the stock highly speculative and narrative-driven, with no meaningful P/E through the transition. Traders here are betting on the pivot's credibility rather than the legacy shoe business. Expect volatility tied to announcements about the AI strategy's substance."},
+{tk:"BOT",name:"RoboStrategy, Inc.",country:"USA",flag:"🇺🇸",sector:"Robotics & AI",pe:null,peNote:"investment vehicle — no P/E",oi:25,type:"Common",lev:10,
+ sum:"A publicly listed closed-end investment company focused on robotics and 'embodied AI' — it holds equity and equity-linked stakes across private and public robotics, humanoid and physical-AI companies. Rather than one operating business, it's a basket bet on the robotics theme, so its value tracks its holdings and it has no conventional P/E. A way to gain diversified, thematic exposure to the humanoid-robot and physical-AI trend in a single ticker. Sentiment- and NAV-driven."},
+{tk:"SOFTBANK",name:"SoftBank Group Corp.",country:"Japan",flag:"🇯🇵",sector:"Tech Investment Holding",pe:15,oi:25,type:"Japan listing",lev:10,
+ sum:"A Japanese technology-investment holding company — effectively a giant, high-conviction AI portfolio. SoftBank owns a controlling stake in Arm, runs the Vision Fund, and has made huge bets across AI and semiconductors. Its stock trades on the value of those holdings (net asset value) and famously at a discount to them, so a P/E is only loosely meaningful. Volatile and reflexive to the AI trade and to Arm's share price. Priced in yen, oracle-converted to USD."},
+{tk:"MINIMAX",name:"MiniMax Group",country:"China",flag:"🇨🇳",sector:"AI Models",pe:null,peNote:"newly listed / growth",oi:25,type:"HK listing",lev:10,
+ sum:"A Chinese AI company building multimodal foundation models spanning text, audio, image, video, coding and agentic workflows — one of China's most prominent AI-application startups. Recently listed in Hong Kong, it's an early-stage, growth-and-investment story with no meaningful P/E yet. This market offers rare synthetic exposure to the Chinese frontier-AI race. Priced in Hong Kong dollars and oracle-converted to USD; carries the policy and geopolitical risk common to Chinese tech."},
+{tk:"ZHIPU",name:"Zhipu AI / Z.ai",country:"China",flag:"🇨🇳",sector:"AI Models",pe:null,peNote:"newly listed / growth",oi:50,type:"HK listing",lev:10,
+ sum:"One of China's leading large-model developers (also known as Z.ai), building general-purpose AI models and applications across coding, vision, audio, video and agents. A flagship of China's AI ecosystem, recently public in Hong Kong, still in heavy-investment mode with no meaningful P/E. Alongside MiniMax, it lets traders take a position on China's frontier-AI champions. Priced in Hong Kong dollars, oracle-converted to USD; exposed to Chinese tech policy and U.S.–China tech tensions."}
+];
+
+/* ---------------- derived aggregates ---------------- */
+const totalStocks = DATA.length;
+const countrySet = new Set(); DATA.forEach(d=>d.country.split(" / ").forEach(c=>countrySet.add(c)));
+const totalCountries = countrySet.size;
+
+/* ---------------- ticker tape ---------------- */
+(function(){
+  const items = [...DATA].sort((a,b)=>b.oi-a.oi).map(d=>
+    `<span class="tape-item"><b>${d.tk}</b> · ${d.sector} · <span class="cap">$${d.oi}m</span></span>`).join("");
+  document.getElementById('tape').innerHTML = items + items;
+})();
+
+/* ---------------- stat bar ---------------- */
+document.getElementById('statbar').innerHTML = `
+  <div class="stat"><div class="num">${totalStocks}</div><div class="lbl">Company stocks indexed</div></div>
+  <div class="stat"><div class="num">${totalCountries}</div><div class="lbl">Home countries</div></div>
+  <div class="stat"><div class="num">~$1.1<small>B</small></div><div class="lbl">HIP-3 24h volume*</div></div>
+  <div class="stat"><div class="num">~100<small>%</small></div><div class="lbl">Run by trade[XYZ]</div></div>`;
+document.getElementById('sc1').textContent = totalStocks;
+document.getElementById('sc2').textContent = totalCountries;
+
+/* ---------------- distribution bars ---------------- */
+function buildBars(key, el, limit){
+  const counts={};
+  DATA.forEach(d=>{ const k = key==='country'? d.country : d.sector; counts[k]=(counts[k]||0)+1; });
+  let arr=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if(limit) arr=arr.slice(0,limit);
+  const max=Math.max(...arr.map(a=>a[1]));
+  document.getElementById(el).innerHTML = arr.map(([name,n])=>`
+    <div class="bar-row" data-filter="${key}" data-val="${name}">
+      <div class="name">${name}</div>
+      <div class="track"><div class="fill" style="width:0%" data-w="${(n/max*100)}"></div></div>
+      <div class="val">${n}</div>
+    </div>`).join("");
+}
+buildBars('sector','sectorBars',9);
+buildBars('country','countryBars');
+// animate fills on load
+window.addEventListener('load',()=>{ setTimeout(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'),120); });
+// clicking a bar filters
+document.querySelectorAll('.bar-row').forEach(r=>r.addEventListener('click',()=>{
+  if(r.dataset.filter==='sector'){ activeSector = r.dataset.val; syncChips(); render(); document.getElementById('q').scrollIntoView({block:'center'}); }
+  else { document.getElementById('q').value = r.dataset.val==='USA'?'USA':r.dataset.val; render(); document.getElementById('q').scrollIntoView({block:'center'}); }
+}));
+
+/* ---------------- sector chips ---------------- */
+const sectors = [...new Set(DATA.map(d=>d.sector))].sort();
+let activeSector = null;
+function syncChips(){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.s===activeSector || (activeSector===null && c.dataset.s==='')));
+}
+document.getElementById('sectorChips').innerHTML =
+  `<div class="chip on" data-s="">All sectors</div>` + sectors.map(s=>`<div class="chip" data-s="${s}">${s}</div>`).join("");
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  activeSector = c.dataset.s==='' ? null : c.dataset.s; syncChips(); render();
+}));
+
+/* ---------------- render grid ---------------- */
+const grid=document.getElementById('grid');
+const q=document.getElementById('q');
+const sortSel=document.getElementById('sort');
+function peDisplay(d){ return d.pe==null ? 'N/A' : '~'+d.pe; }
+function render(){
+  const term=q.value.trim().toLowerCase();
+  let rows=DATA.filter(d=>{
+    const matchS = !activeSector || d.sector===activeSector;
+    const matchT = !term || (d.tk+' '+d.name+' '+d.sector+' '+d.country).toLowerCase().includes(term);
+    return matchS && matchT;
+  });
+  const s=sortSel.value;
+  rows.sort((a,b)=>{
+    if(s==='oi') return b.oi-a.oi;
+    if(s==='az') return a.tk.localeCompare(b.tk);
+    if(s==='sector') return a.sector.localeCompare(b.sector)||b.oi-a.oi;
+    if(s==='pe-lo'){ const av=a.pe==null?Infinity:a.pe, bv=b.pe==null?Infinity:b.pe; return av-bv; }
+    if(s==='pe-hi'){ const av=a.pe==null?-1:a.pe, bv=b.pe==null?-1:b.pe; return bv-av; }
+    return 0;
+  });
+  document.getElementById('countNote').textContent =
+    `Showing ${rows.length} of ${DATA.length} company stocks` + (activeSector?` · ${activeSector}`:'') + (term?` · "${q.value}"`:'');
+  grid.innerHTML = rows.map((d,i)=>`
+    <div class="card" data-tk="${d.tk}" style="animation:none">
+      <div class="top">
+        <div><div class="tk">${d.tk}</div><div class="cname">${d.name}</div></div>
+        <div class="flagpill">${d.flag} ${d.country}</div>
+      </div>
+      <div class="meta">
+        <div class="sector-tag">${d.sector}</div>
+        <div style="display:flex;gap:14px">
+          <div class="kv"><div class="k">Max OI</div><div class="v">$${d.oi}m</div></div>
+          <div class="kv"><div class="k">P/E</div><div class="v ${d.pe==null?'na':''}">${peDisplay(d)}</div></div>
+        </div>
+      </div>
+    </div>`).join("");
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>openModal(c.dataset.tk)));
+}
+q.addEventListener('input',render);
+sortSel.addEventListener('change',render);
+render();
+
+/* ---------------- modal ---------------- */
+const overlay=document.getElementById('overlay');
+function openModal(tk){
+  const d=DATA.find(x=>x.tk===tk); if(!d) return;
+  const peLine = d.pe==null ? `N/A` : `~${d.pe}`;
+  document.getElementById('modalBody').innerHTML=`
+    <div class="m-tk">${d.tk}</div>
+    <div class="m-name">${d.name}</div>
+    <div class="m-tags">
+      <span class="m-tag">${d.flag} ${d.country}</span>
+      <span class="m-tag accent">${d.sector}</span>
+      <span class="m-tag">${d.type}</span>
+      <span class="m-tag">${d.lev}× max leverage</span>
+    </div>
+    <div class="m-stats">
+      <div class="m-stat"><div class="k">Max OI cap</div><div class="v">$${d.oi}m</div></div>
+      <div class="m-stat"><div class="k">P/E (indicative)</div><div class="v ${d.pe==null?'na':''}">${peLine}</div></div>
+      <div class="m-stat"><div class="k">Structure</div><div class="v" style="font-size:12px">${d.type}</div></div>
+    </div>
+    <div class="m-summary"><span class="lead">${d.tk}.</span> ${d.sum}</div>
+    ${d.peNote?`<div style="margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold)">⚠ P/E ${d.peNote}</div>`:''}
+    <div class="m-foot">
+      <span>Perp on Hyperliquid via trade[XYZ]</span>
+      <a href="https://app.trade.xyz" target="_blank" rel="noopener">Trade ↗</a>
+    </div>`;
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){ overlay.classList.remove('open'); document.body.style.overflow=''; }
+document.getElementById('mClose').addEventListener('click',closeModal);
+overlay.addEventListener('click',e=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ---------------- share card download ---------------- */
+document.getElementById('dlCard').addEventListener('click',async function(){
+  const btn=this; const old=btn.textContent; btn.textContent='Rendering…'; btn.disabled=true;
+  try{
+    const node=document.getElementById('sharecard');
+    const dataUrl=await htmlToImage.toPng(node,{pixelRatio:2,width:1080,height:1350,backgroundColor:'#070F0C'});
+    const a=document.createElement('a'); a.download='hyperliquid-stock-index.png'; a.href=dataUrl; a.click();
+    btn.textContent='✓ Saved';
+  }catch(err){
+    console.error(err); btn.textContent='Couldn\u2019t render — try again';
+  }
+  setTimeout(()=>{ btn.textContent=old; btn.disabled=false; },2200);
+});
+</script>
+</body>
+</html>
